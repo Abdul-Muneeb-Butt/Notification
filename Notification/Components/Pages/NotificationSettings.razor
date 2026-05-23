@@ -1,0 +1,45 @@
+﻿@page "/settings"
+@rendermode InteractiveServer
+@inject NotificationConfig Config
+@inject NavigationManager Nav
+
+<h3>Notification Settings</h3>
+
+<div class="card p-4 mt-3" style="max-width: 450px;">
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">Default Number of Notifications</label>
+        <input type="number"
+               value="@Config.DefaultNumberOfNotifications"
+               @oninput="OnCountChanged"
+               class="form-control"
+               min="1" max="20" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">Notification Style</label>
+        <select class="form-select" @onchange="OnStyleChanged">
+            <option value="Compact" selected="@(Config.NotificationStyle == "Compact")">Compact</option>
+            <option value="Detailed" selected="@(Config.NotificationStyle == "Detailed")">Detailed</option>
+        </select>
+    </div>
+
+    <button class="btn btn-primary"
+            @onclick='() => Nav.NavigateTo("/notifications")'>
+        Save & View Notifications
+    </button>
+
+</div>
+
+@code {
+    private void OnCountChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int v))
+            Config.DefaultNumberOfNotifications = v;
+    }
+
+    private void OnStyleChanged(ChangeEventArgs e)
+    {
+        Config.NotificationStyle = e.Value?.ToString() ?? "Compact";
+    }
+}

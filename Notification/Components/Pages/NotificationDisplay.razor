@@ -1,0 +1,69 @@
+﻿@page "/notifications"
+@rendermode InteractiveServer
+@inject NotificationService NotifService
+@inject NavigationManager Nav
+
+<h3>
+    Notifications
+    <span class="badge bg-secondary ms-2">@NotifService.GetCurrentStyle() View</span>
+</h3>
+
+<div class="mb-3">
+    <label class="form-label">Override Count:</label>
+    <div class="input-group" style="max-width: 250px;">
+        <input type="number"
+               value="@_overrideCount"
+               @oninput="e => _overrideCount =
+                                  int.TryParse(e.Value?.ToString(), out int v) ? v : _overrideCount"
+       class="form-control"
+       min="1" max="20" />
+<button class="btn btn-secondary" @onclick="LoadNotifications">Reload</button>
+</div>
+</div>
+
+<button class="btn btn-outline-primary btn-sm mb-3"
+        @onclick='() => Nav.NavigateTo("/settings")'>
+    ⚙ Back to Settings
+</button>
+
+@if (_notifications == null)
+{
+    <p class="text-muted">Loading...</p>
+}
+else if (NotifService.GetCurrentStyle() == "Compact")
+{
+    <!-- Compact View -->
+    <ul class="list-group">
+        @foreach (var n in _notifications)
+        {
+            <li class="list-group-item py-1 small">
+                🔔 @n
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <!-- Detailed View -->
+    @foreach (var n in _notifications)
+    {
+        <div class="card mb-2 shadow-sm">
+            <div class="card-body">
+                <h6 class="card-title text-primary">🔔 Alert</h6>
+                <p class="card-text">@n</p>
+                <span class="badge bg-info text-dark">Detailed</span>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private List<string>? _notifications;
+    private int? _overrideCount;
+
+    protected override async Task OnInitializedAsync()
+        => await LoadNotifications();
+
+    private async Task LoadNotifications()
+        => _notifications = await NotifService.GetNotificationsAsync(_overrideCount);
+}
